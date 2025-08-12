@@ -1,19 +1,111 @@
-# Circles Protocol
+# Circles Custom Group with Flexible Tier System 🎯
 
-Circles is a decentralized protocol for creating and distributing fair and social money through personal currencies. Built on the Gnosis Chain, it utilizes smart contracts to manage the creation, distribution, and transfer of personal currencies using the ERC1155 multi-token standard.
+A complete implementation of custom Circles groups with flexible tier-based mint policies. Built on top of Circles Protocol v2, this system allows group owners to set individual CRC limits for members using any positive number as a tier.
 
-## Key Concepts
+## 🚀 **Live Deployment on Gnosis Chain**
 
-- **Personal Currencies**: Each individual can mint their own currency at a rate of one Circle per hour.
-- **Trust Networks**: Currencies become valuable and transferable through trust relationships between participants.
-- **Demurrage**: A 7% annual cost applied to held currencies, encouraging circulation and maintaining equity.
+| Contract | Address | Status |
+|----------|---------|--------|
+| **Custom Group** | [`0xf1DCa3600444517470051D51dfcf67298575E741`](https://gnosisscan.io/address/0xf1DCa3600444517470051D51dfcf67298575E741) | ✅ **LIVE & TESTED** |
+| **TieredMintPolicy** | [`0x7aA33D219E6A7CC32F2ed5de489092B72336B4c3`](https://gnosisscan.io/address/0x7aA33D219E6A7CC32F2ed5de489092B72336B4c3) | ✅ **LIVE & TESTED** |
+| **CustomGroupFactory** | [`0xfaeB82D3eb94ffD59f53c80cf13B5aAADcE30ef6`](https://gnosisscan.io/address/0xfaeB82D3eb94ffD59f53c80cf13B5aAADcE30ef6) | ✅ **LIVE & TESTED** |
 
-## Features
+## ✨ **Key Features**
 
-- Retroactive minting for up to 14 days
-- Path-based transactions through trust connections
-- Flexible economic interactions between individuals, organizations, and groups
-- Equilibrium mechanism balancing issuance and demurrage
+### 🎯 **Complete Flexibility**
+- **Any positive number as tier**: 1, 87, 1337, 50000, 999999 - whatever you want!
+- **No predefined categories**: Direct number = max CRC mintable
+- **Dynamic updates**: Change member tiers anytime
+
+### 📊 **Simple & Effective**
+- **Lifetime limits**: No daily resets, just total tracking
+- **Real-time monitoring**: Check usage and remaining limits instantly
+- **Batch operations**: Set multiple member tiers at once
+
+### 🔧 **Full Integration**
+- **Works with Circles Hub**: Proper registration and trust relationships
+- **ERC1155/ERC20 support**: Complete mint handler with token conversion
+- **Treasury system**: Collateral management and burning
+
+## 🧪 **Proven Testing Results**
+
+### ✅ **Successfully Tested Scenarios**
+- ✅ **Tier 5 Member**: Minted 5 CRC, reached limit, further mints rejected
+- ✅ **Flexible Tiers**: Added members with tiers 87, 1337, 42, 777, 9999
+- ✅ **Batch Operations**: Set multiple member tiers simultaneously
+- ✅ **Limit Enforcement**: System correctly rejects mints exceeding tier limits
+- ✅ **Real-time Tracking**: Usage updated immediately after each mint
+
+### 📋 **Test Results Summary**
+```
+Member: 0x67BdF78EA1E13D17e39A7f37b816C550359DA1e7
+├── Tier: 5 (5 CRC maximum)
+├── Total Used: 5 CRC ✅ (LIMIT REACHED)
+├── Remaining: 0 CRC
+└── Status: All mints working, limits enforced perfectly
+```
+
+## 📚 **Documentation**
+
+- **[📖 Complete Guide](CUSTOM_MINT_POLICY_COMPLETE_GUIDE.md)** - Full deployment and management guide
+- **[🚀 Simple Tier System](SIMPLE_TIER_SYSTEM.md)** - How the flexible tier system works
+- **[🧪 Test Results](NEW_DEPLOYMENT_TEST_RESULTS.md)** - Comprehensive testing documentation
+- **[📋 Deployment Summary](DEPLOYMENT_SUMMARY.md)** - Live deployment details
+
+## 🚀 **Quick Start**
+
+### 1. **Deploy Your Own Custom Group**
+```bash
+# Clone the repository
+git clone https://github.com/pedritinio/circles-custumGroup
+cd circles-custumGroup
+
+# Install dependencies
+forge install
+
+# Configure your deployment
+cp .env.example .env
+# Edit .env with your private key and settings
+
+# Deploy to Gnosis Chain
+forge script script/DeployCustomGroupFactory.s.sol --broadcast --rpc-url $RPC_URL --private-key $PRIVATE_KEY
+```
+
+### 2. **Manage Member Tiers**
+```bash
+# Set individual member tier (any positive number)
+cast send <GROUP_ADDRESS> "setMemberTier(address,uint256)" <MEMBER_ADDRESS> 87 --private-key $PRIVATE_KEY --rpc-url $RPC_URL
+
+# Set batch member tiers
+cast send <GROUP_ADDRESS> "setMemberTiersBatch(address[],uint256[])" "[<MEMBER1>,<MEMBER2>]" "[42,1337]" --private-key $PRIVATE_KEY --rpc-url $RPC_URL
+```
+
+### 3. **Test Minting**
+```bash
+# Member mints group CRC (using personal CRC as collateral)
+cast send 0xc12C1E50ABB450d6205Ea2C3Fa861b3B834d13e8 "groupMint(address,address[],uint256[],bytes)" <GROUP_ADDRESS> "[<MEMBER_ADDRESS>]" "[1000000000000000000]" "0x" --private-key <MEMBER_PRIVATE_KEY> --rpc-url $RPC_URL
+```
+
+## 🎯 **How It Works**
+
+### **Flexible Tier System**
+- **Tier 1** = Member can mint maximum 1 CRC (lifetime)
+- **Tier 87** = Member can mint maximum 87 CRC (lifetime)
+- **Tier 1337** = Member can mint maximum 1,337 CRC (lifetime)
+- **Any positive number works!** No predefined categories.
+
+### **Simple Process**
+1. **Deploy**: Create custom group with initial member tiers
+2. **Trust**: Establish trust relationships (group ↔ members)
+3. **Mint**: Members use `groupMint` to mint within their tier limits
+4. **Manage**: Group owner can update member tiers anytime
+
+### **Architecture**
+- **TieredMintPolicy**: Enforces flexible tier-based limits
+- **CustomGroupFactory**: Creates complete groups with custom policies
+- **CustomBaseGroup**: Group contract with tier management functions
+- **CustomBaseTreasury**: Holds collateral from minting
+- **CustomBaseMintHandler**: Handles minting and ERC20 conversion
 
 ## Documentation
 
@@ -32,13 +124,14 @@ For more details on Circles and details of the implementation please refer to [h
 
 1. Clone the repository:
     ```bash
-    git clone https://github.com/aboutcircles/circles-contracts-v2
-    cd circles-contracts-v2
+    git clone https://github.com/pedritinio/circles-custumGroup
+    cd circles-custumGroup
     ```
 2. Install dependencies:
     ```bash
     forge install
     ```
+
 ### Building
 
 1. Compile the contracts:
@@ -48,74 +141,54 @@ For more details on Circles and details of the implementation please refer to [h
 
 ### Testing
 
-1. Run the test suite:
+1. Run the custom tier system tests:
     ```bash
-    forge test
+    forge test --match-contract TieredMintPolicyTest -v
     ```
-2. For a gas report:
+2. Run the flexibility demo:
+    ```bash
+    forge test --match-contract FlexibleTierDemo -v
+    ```
+3. For a gas report:
     ```bash
     forge test --gas-report
     ```
 
 ### Deployment
 
-#### To deploy to the Chiado testnet:
+#### Deploy Custom Group to Gnosis Chain:
 
-1. Copy `.env.example` to `.env` and set your (Chiado) private key and (Blockscout) API keys.
+1. Copy `.env.example` to `.env` and configure:
+    ```bash
+    # Required
+    PRIVATE_KEY="0x..."
+    RPC_URL="https://rpc.gnosischain.com"
+    
+    # Optional customization
+    GROUP_NAME="MyCustomGroup"
+    GROUP_SYMBOL="MCG"
+    SERVICE_ADDRESS="0x..."
+    FEE_COLLECTION_ADDRESS="0x..."
+    ```
+
 2. Run the deployment script:
     ```bash
-    ./script/deployments/chiadoDeploy.sh
+    forge script script/DeployCustomGroupFactory.s.sol --broadcast --rpc-url $RPC_URL --private-key $PRIVATE_KEY
     ```
 
-#### To deploy to Gnosis Chain mainnet:
+3. The script will deploy:
+    - **CustomGroupFactory**: Factory for creating custom groups
+    - **Complete Custom Group**: Group with TieredMintPolicy
+    - **Supporting Contracts**: Treasury, MintHandler, etc.
+    - **Initial Members**: With configurable tier limits
 
-1. **Checkout out the release candidate `rc-v1.0.0-beta`**
-    ```
-    git checkout rc-v1.0.0-beta
-    ```
-2. If you haven't already, be sure to first build the code so that we separate that step from the deployment process (forge test will `build` and then run the unit tests).
-    ```
-    forge test
-    ```
-2. Copy `.env.example` to `.env` and set your private key; in particular for deployment the script only requires a private key for a deployer address on Gnosis Chain (with minimal funding, deployment costs are far less than 1 XDAI):
-    ```
-    PRIVATE_KEY_GNOSIS='YOUR_PRIVATE_KEY'
-    ```
-3. Run the mainnet deployment script (CORRECTION: be sure to also run `npm install`):
-    ```
-    cd script/deployments
-    npm install
-    ./gnosisChainDeploy.sh
-    ```
-    Forge SHOULD auto-configure the build parameters from the foundry.toml file,
-    but for clarity on a deterministic build, we require the following build parameters:
-    - solc compiler version: v0.8.24+commit.e11b9ed9
-    - optimization enabled: Yes
-    - Optimizer runs: 200
-    - EVM version: cancun
-    - License: GNU AGPLv3
-
-    Note that the production deployment script waits 20 seconds between each deployment,
-    so feel free to go stretch your legs.
-
-4. The deploy script will create a folder locally on your machine:
-    ```
-    <root>/script/deployments/gnosischain-rc-1.0.0-beta-bb1ed9a-<day>-<time>/
-    ```
-    with two important files (and extra helper files):
-    - `gnosischain-artefacts-<identifier>.txt` with verification data for each deployed contract
-    - and `gnosischain-<identifier>.log` with a better human-readable summary of the deployment
-
-The deployment script should have deployed 9 contracts:   
-- Hub,
-- Migration,
-- NameRegistry,
-- ERC20Lift,
-- StandardTreasury,
-- BaseGroupMintPolicy,
-- MastercopyDemurrageERC20,
-- MastercopyInflationaryERC20 and 
-- MastercopyStandardVault
+#### Example Deployment Output:
+```
+CustomGroupFactory deployed at: 0xfaeB82D3eb94ffD59f53c80cf13B5aAADcE30ef6
+Custom Group: 0xf1DCa3600444517470051D51dfcf67298575E741
+TieredMintPolicy: 0x7aA33D219E6A7CC32F2ed5de489092B72336B4c3
+✅ Ready for use with flexible tier limits!
+```
 
 ### Optionally, verifying your contracts
 
@@ -167,11 +240,43 @@ This project is currently under active development and should be considered in b
 
 By using this software, you acknowledge that you have read this disclaimer, understand its contents, and agree to its terms.
 
-## Contact
+## 🌐 **About Circles Protocol**
 
-For questions or support regarding this project, please contact:
+This custom group implementation is built on top of [Circles Protocol v2](https://github.com/aboutcircles/circles-contracts-v2), a decentralized protocol for creating and distributing fair and social money through personal currencies.
 
-- About Circles <support@aboutcircles.com>
-- Ben <benjamin.bollen@gnosis.io>
+### **Core Circles Concepts**
+- **Personal Currencies**: Each individual can mint their own currency
+- **Trust Networks**: Currencies become valuable through trust relationships
+- **Demurrage**: 7% annual cost encouraging circulation and equity
+- **Groups**: Collective currencies with custom mint policies (like this project!)
 
-We appreciate your interest, feedback and contributions!
+### **Why Custom Groups?**
+The standard Circles protocol uses unlimited minting for groups. This custom implementation adds:
+- **Flexible tier limits**: Any positive number as max CRC
+- **Individual control**: Different limits per member
+- **Dynamic management**: Update limits anytime
+- **Full compatibility**: Works with existing Circles infrastructure
+
+## 🤝 **Contributing**
+
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+### **Areas for Contribution**
+- Additional mint policy types
+- UI integration improvements
+- Gas optimization
+- Additional testing scenarios
+- Documentation improvements
+
+## 📞 **Contact & Support**
+
+- **GitHub Issues**: [Report bugs or request features](https://github.com/pedritinio/circles-custumGroup/issues)
+- **Original Circles Protocol**: [aboutcircles.com](https://aboutcircles.com)
+- **Circles Documentation**: [aboutcircles.github.io](https://aboutcircles.github.io/circles-contracts-v2/)
+
+## 🙏 **Acknowledgments**
+
+Built with ❤️ on top of the amazing work by the Circles team:
+- **About Circles** <support@aboutcircles.com>
+- **Ben Bollen** <benjamin.bollen@gnosis.io>
+- **Circles Protocol v2** contributors
